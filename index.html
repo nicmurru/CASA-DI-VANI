@@ -452,6 +452,17 @@ const MI = {"W": 1255, "H": 770, "T": 25, "ridge": 387.5, "he": 185.0, "hr": 245
 MI.he=180; MI.hr=247;   // altezze interne misurate: imposta 1,80, colmo 2,47
 // serramenti misurati (telai) riportati nei vani della pianta
 const MI_OPEN={ 'N105':[5,179], 'N552':[20,179], 'N850':[73,179], 'E200':[20,180], 'S60':[90,174], 'S200':[0,180], 'S555':[45,175], 'S925':[45,175] };
+// camera da letto: correzioni dalle misure in sito (4/10)
+{const F=(n,rm)=>MI.furn.find(f=>f.n===n&&(!rm||f.rm===rm));
+ const set=(n,b,rm,c)=>{const f=F(n,rm);if(f){f.b=b;if(c)f.c=c;}};
+ set('Cassettone',[441,1,556,50,0,100],'Camera matrimoniale');                 // 115 x 49 x h100, a 26 cm dal muro del termosifone
+ { const f=F('Cassettone','Camera matrimoniale'); if(f) f.n='Cassettiera 115×49×100'; }
+ set('Alzata con specchio',[453,2,545,8,100,176],'Camera matrimoniale');
+ set('Termosifone',[415,2,425,78,12,82],'Camera matrimoniale');               // 76 cm, nel rientro accanto al letto
+ { const f=F('Termosifone','Camera matrimoniale'); if(f) f.n='Termosifone 76 cm'; }
+ MI.furn.push({n:'Spazio per nuovo split (max 73×70, sopra il termosifone)',rm:'Camera matrimoniale',b:[415,4,439,77,105,175],c:'#7fb6d9',s:'box',o:.35});
+ MI.furn.push({n:'Contenitore bianco sotto il tavolino TV',rm:'Camera matrimoniale',b:[676,125,712,190,0,42],c:'#f4f4f2',s:'box',o:1});
+ MI.furn.push({n:'Etagère',rm:'Camera matrimoniale',b:[703,322,714,368,0,110],c:'#3b2a20',s:'box',o:1});}
 MI.open.forEach(o=>{const k=o.s+o.a;if(MI_OPEN[k]){o.sill=MI_OPEN[k][0];o.head=MI_OPEN[k][1];}});
 const IN={g:null,walls:[],furn:null,ceil:null,labels:[]};
 function buildInterior(parent){
@@ -513,7 +524,7 @@ function buildInterior(parent){
     if(f.s==='cyl'){const r=cmv(Math.min(x1-x0,y1-y0)/2),h=cmv(z1-z0);m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),lam(f.c,o));m.position.set(cmv((x0+x1)/2),cmv(z0)+h/2,cmv((y0+y1)/2));}
     else m=prismI(rect([x0,y0,x1,y1]),[],()=>cmv(z0),top,lam(f.c,o));
     m.userData.furn=f.n;fg.add(m);});
-  [[886,268,964,269,124,166],[727,160,729,202,104,162],[441,8,529,9,102,166]].forEach(b=>fg.add(prismI(rect(b.slice(0,4)),[],()=>cmv(b[4]),()=>cmv(b[5]),lam(0xcfdade,{emissive:0x30393c}))));
+  [[886,268,964,269,124,166],[727,160,729,202,104,162],[459,8,539,9,106,170]].forEach(b=>fg.add(prismI(rect(b.slice(0,4)),[],()=>cmv(b[4]),()=>cmv(b[5]),lam(0xcfdade,{emissive:0x30393c}))));
 }
 
 /* ================= COSTRUZIONE ================= */
