@@ -57,6 +57,18 @@ canvas{display:block;width:100%;height:100%}
 .tag{position:absolute;font:500 11px var(--f-mono);color:var(--ink);white-space:nowrap;transform:translate(6px,-50%)}
 .tag::before{content:"";display:inline-block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--accent);margin-right:5px;vertical-align:middle}
 .err{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);padding:16px;text-align:center}
+.slider{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:13px}
+.slider output{font:500 12px var(--f-mono);font-variant-numeric:tabular-nums}
+.slider input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.sel{font:500 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px;width:100%}
+.rlab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rlab div{position:absolute;transform:translate(-50%,-50%);font:600 12.5px var(--f-display);letter-spacing:.04em;color:#1f2a2e;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:3px;white-space:nowrap;text-align:center;line-height:1.15}
+.rlab div small{display:block;font:400 10px var(--f-mono);color:#5d6a6e}
+.rlab div.nd{color:#6b6b6b;font-style:italic}
+.cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none}
+.cross::before,.cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.cross::before{left:8px;top:0;width:2px;height:18px}.cross::after{top:8px;left:0;height:2px;width:18px}
+.walkhint{position:absolute;left:50%;top:58%;transform:translateX(-50%);pointer-events:none;font:600 15px var(--f-display);letter-spacing:.04em;color:#fff;background:rgba(20,30,38,.72);padding:8px 14px;border-radius:6px;text-align:center}
 details.params-box summary{cursor:pointer;font-family:var(--f-display);font-weight:500;text-transform:uppercase;letter-spacing:.09em;font-size:12px;color:var(--muted)}
 details.params-box[open] summary{margin-bottom:8px}
 .mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -126,6 +138,22 @@ main.measuring canvas{cursor:crosshair}
     </div>
 
     <div class="sec">
+      <span class="lbl">Mansarda interna</span>
+      <div class="seg" style="grid-template-columns:1fr 1fr">
+        <button id="in-on" aria-pressed="false">Mostra interni</button>
+        <button id="in-walk" aria-pressed="false" disabled>Cammina dentro</button>
+      </div>
+      <div class="slider"><label for="in-op">Trasparenza muri esterni</label><output id="in-opv">82%</output><input type="range" id="in-op" min="0" max="95" step="1" value="82"></div>
+      <div class="tog" id="in-tog">
+        <button id="in-furn" aria-pressed="true">Arredi</button>
+        <button id="in-ceil" aria-pressed="false">Soffitto</button>
+        <button id="in-lbl" aria-pressed="true">Nomi stanze</button>
+      </div>
+      <select class="sel" id="in-room" aria-label="Vai a una stanza" disabled><option value="">Vai a una stanza…</option></select>
+      <div class="hint" id="in-hint">Gli interni vengono dal modello della pianta della mansarda, con altezze e serramenti misurati. Arredi come ingombri.</div>
+    </div>
+
+    <div class="sec">
       <span class="lbl">Resa</span>
       <div class="seg" id="modes" style="grid-template-columns:1fr 1fr">
         <button id="m-r" data-m="render" aria-pressed="true">Materiali</button>
@@ -164,7 +192,10 @@ main.measuring canvas{cursor:crosshair}
   <main id="stage">
     <div class="hud" id="hud">Vista 3D<small>Trascina per ruotare, rotella per zoom, tasto destro per spostare</small></div>
     <div class="tags" id="tags"></div>
+    <div class="rlab" id="rlab"></div>
     <svg class="msvg" id="msvg"></svg>
+    <div class="cross" id="cross" hidden></div>
+    <div class="walkhint" id="walkhint" hidden>Clicca nella vista per entrare<br><small>WASD o frecce per camminare · mouse per guardarti intorno · Esc per uscire</small></div>
     <div class="mlab" id="mlab"></div>
     <div class="sig"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="7" fill="#16354f"/><polyline points="16,44 16,15 32,44 32,15 40,30 48,15 48,44" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="miter" stroke-miterlimit="1.6" stroke-linecap="square"/><g stroke="#d27a45" stroke-width="2" fill="none" stroke-linecap="square"><line x1="13" y1="53" x2="51" y2="53"/><line x1="16" y1="49" x2="16" y2="57"/><line x1="48" y1="49" x2="48" y2="57"/><line x1="13.5" y1="55.5" x2="18.5" y2="50.5"/><line x1="45.5" y1="55.5" x2="50.5" y2="50.5"/></g></svg><div><b>STUDIO INGEGNERIA</b><span>ing. Nicola Murru</span></div></div>
     <div class="scale" id="scale" hidden><span id="scale-t">5 m</span><div class="bar" id="scale-b"></div></div>
@@ -173,6 +204,7 @@ main.measuring canvas{cursor:crosshair}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/PointerLockControls.js"></script>
 <script>
 (function(){
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">Il motore 3D non si è caricato. Ricarica la pagina.</div>');return;}
@@ -354,7 +386,7 @@ function gableRoof(x0,x1,z0,z1,yE,pend,sp,spX0,spX1,alongX){
   if(alongX){ridge.rotation.z=Math.PI/2;ridge.position.set((x0-spX0+x1+spX1)/2,yR+.1,(z0+z1)/2);}
   else{ridge.rotation.x=Math.PI/2;ridge.position.set((x0+x1)/2,yR+.1,(z0-spX0+z1+spX1)/2);}
   g.add(ridge);
-  g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;}});
+  g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.userData.roof=true;}});
   return {g,yR};
 }
 
@@ -413,6 +445,76 @@ function latticeBars(w,h,step){ // segmenti diagonali dentro un rettangolo w x h
 function lattice(x,y0,zc,w,h){ // inferriata a losanghe sulla testata (piano x = cost)
   latticeBars(w,h,.24).forEach(b=>{const m=box(.02,.02,b.L,M.iron,x,y0+h/2+b.v,zc+b.u);m.rotation.x=-b.ang;});
   box(.03,h,.03,M.iron,x,y0+h/2,zc-w/2);box(.03,h,.03,M.iron,x,y0+h/2,zc+w/2);box(.03,.03,w,M.iron,x,y0,zc);box(.03,.03,w,M.iron,x,y0+h,zc);}
+
+const INS={on:false,op:.18,furn:true,ceil:false,lbl:true,walk:false};
+/* ================= MANSARDA INTERNA (dal modello della pianta, cm; x verso il fianco libero, y verso il fronte) ================= */
+const MI = {"W": 1255, "H": 770, "T": 25, "ridge": 387.5, "he": 185.0, "hr": 245.0, "walls": [{"side": "n", "ext": [[285.0, 383.0], [262.0, 383.0], [262.0, 387.5], [285.0, 387.5]], "holes": []}, {"side": "n", "ext": [[865.0, 380.0], [827.0, 380.0], [817.0, 380.0], [817.0, 363.0], [787.0, 363.0], [787.0, 380.0], [725.0, 380.0], [725.0, 318.0], [715.0, 318.0], [715.0, 380.0], [405.0, 380.0], [405.0, 360.0], [380.0, 360.0], [380.0, 80.0], [415.0, 80.0], [415.0, 0.0], [551.99, 0.0], [551.99, -25.0], [210.01, -25.0], [210.01, 0.0], [370.0, 0.0], [370.0, 380.0], [360.0, 380.0], [360.0, 387.5], [865.0, 387.5]], "holes": []}, {"side": "n", "ext": [[725.0, 230.0], [725.0, 225.0], [776.0, 225.0], [776.0, 215.0], [725.0, 215.0], [725.0, 0.0], [849.99, 0.0], [849.99, -25.0], [657.01, -25.0], [657.01, 0.0], [715.0, 0.0], [715.0, 230.0]], "holes": []}, {"side": "n", "ext": [[180.0, 380.0], [0.0, 380.0], [0.0, 0.0], [104.99, 0.0], [104.99, -25.0], [-25.0, -25.0], [-25.0, 387.5], [180.0, 387.5]], "holes": []}, {"side": "n", "ext": [[870.0, 225.0], [885.0, 225.0], [885.0, 214.0], [870.0, 214.0], [860.0, 214.0], [860.0, 225.0], [860.0, 265.0], [870.0, 265.0], [975.0, 265.0], [975.0, 290.0], [985.0, 290.0], [985.0, 0.0], [1255.0, 0.0], [1255.0, 199.99], [1280.0, 199.99], [1280.0, -25.0], [935.01, -25.0], [935.01, 0.0], [975.0, 0.0], [975.0, 255.0], [870.0, 255.0]], "holes": []}, {"side": "n", "ext": [[1280.0, 325.01], [1255.0, 325.01], [1255.0, 380.0], [990.0, 380.0], [975.0, 380.0], [945.0, 380.0], [945.0, 387.5], [1280.0, 387.5]], "holes": []}, {"side": "s", "ext": [[450.0, 395.0], [450.0, 550.0], [280.0, 550.0], [280.0, 395.0], [285.0, 395.0], [285.0, 387.5], [262.0, 387.5], [262.0, 395.0], [270.0, 395.0], [270.0, 670.0], [280.0, 670.0], [280.0, 560.0], [410.0, 560.0], [410.0, 575.0], [420.0, 575.0], [420.0, 560.0], [450.0, 560.0], [460.0, 560.0], [460.0, 550.0], [460.0, 395.0], [817.0, 395.0], [817.0, 410.0], [827.0, 410.0], [827.0, 395.0], [865.0, 395.0], [865.0, 387.5], [360.0, 387.5], [360.0, 395.0]], "holes": []}, {"side": "s", "ext": [[180.0, 387.5], [-25.0, 387.5], [-25.0, 795.0], [59.99, 795.0], [59.99, 770.0], [0.0, 770.0], [0.0, 395.0], [180.0, 395.0]], "holes": []}, {"side": "s", "ext": [[199.99, 795.0], [199.99, 770.0], [160.0, 770.0], [160.0, 675.0], [185.0, 675.0], [185.0, 665.0], [160.0, 665.0], [150.0, 665.0], [150.0, 675.0], [150.0, 770.0], [130.01, 770.0], [130.01, 795.0]], "holes": []}, {"side": "s", "ext": [[410.0, 770.0], [300.01, 770.0], [300.01, 795.0], [554.99, 795.0], [554.99, 770.0], [425.0, 770.0], [425.0, 645.0], [410.0, 645.0]], "holes": []}, {"side": "s", "ext": [[920.0, 560.0], [975.0, 560.0], [990.0, 560.0], [990.0, 395.0], [1255.0, 395.0], [1255.0, 770.0], [1025.01, 770.0], [1025.01, 795.0], [1280.0, 795.0], [1280.0, 387.5], [945.0, 387.5], [945.0, 395.0], [975.0, 395.0], [975.0, 550.0], [920.0, 550.0]], "holes": []}, {"side": "s", "ext": [[655.01, 795.0], [924.99, 795.0], [924.99, 770.0], [655.01, 770.0]], "holes": []}], "fill": [{"r": [105.0, -25.0, 210.0, 0.0], "z0": 0, "z1": 90}, {"r": [105.0, -25.0, 210.0, 0.0], "z0": 170, "z1": null}, {"r": [552.0, -25.0, 657.0, 0.0], "z0": 165, "z1": null}, {"r": [850.0, -25.0, 935.0, 0.0], "z0": 0, "z1": 75}, {"r": [850.0, -25.0, 935.0, 0.0], "z0": 165, "z1": null}, {"r": [1255.0, 200.0, 1280.0, 325.0], "z0": 190, "z1": null}, {"r": [60.0, 770.0, 130.0, 795.0], "z0": 0, "z1": 90}, {"r": [60.0, 770.0, 130.0, 795.0], "z0": 170, "z1": null}, {"r": [200.0, 770.0, 300.0, 795.0], "z0": 180, "z1": null}, {"r": [555.0, 770.0, 655.0, 795.0], "z0": 0, "z1": 90}, {"r": [555.0, 770.0, 655.0, 795.0], "z0": 170, "z1": null}, {"r": [925.0, 770.0, 1025.0, 795.0], "z0": 0, "z1": 90}, {"r": [925.0, 770.0, 1025.0, 795.0], "z0": 170, "z1": null}, {"r": [715, 230, 725, 318], "z0": 210, "z1": null}, {"r": [776, 215, 860, 225], "z0": 210, "z1": null}, {"r": [975, 290, 985, 380], "z0": 210, "z1": null}, {"r": [865, 380, 945, 395], "z0": 215, "z1": null}, {"r": [180, 380, 262, 395], "z0": 210, "z1": null}, {"r": [185, 665, 270, 675], "z0": 210, "z1": null}], "open": [{"s": "N", "a": 105, "b": 210, "t": "F", "sill": 90, "head": 170, "n": "Camera 1 (non rilevata)"}, {"s": "N", "a": 552, "b": 657, "t": "S", "sill": 0, "head": 165, "n": "Matrimoniale - scuri a pavimento"}, {"s": "N", "a": 850, "b": 935, "t": "F", "sill": 75, "head": 165, "n": "Bagno - finestra sopra bidet"}, {"s": "E", "a": 200, "b": 325, "t": "S", "sill": 0, "head": 190, "n": "Camera divano - scuri"}, {"s": "S", "a": 60, "b": 130, "t": "F", "sill": 90, "head": 170, "n": "Sgombero (non rilevato)"}, {"s": "S", "a": 200, "b": 300, "t": "P", "sill": 0, "head": 180, "n": "Ingresso (non rilevato)"}, {"s": "S", "a": 555, "b": 655, "t": "F", "sill": 90, "head": 170, "n": "Soggiorno"}, {"s": "S", "a": 925, "b": 1025, "t": "F", "sill": 90, "head": 170, "n": "Cucina"}], "doors": [{"r": [715, 230, 725, 318], "hd": 210, "n": "Porta matrimoniale (2 pannelli)", "leaf": "wood2", "hinge": [720, 318], "ang": 180, "w": 80}, {"r": [776, 215, 860, 225], "hd": 210, "n": "Porta bagno (2 pannelli scura)", "leaf": "dark2", "hinge": [858, 220], "ang": 282, "w": 75}, {"r": [975, 290, 985, 380], "hd": 210, "n": "Porta camera divano (pannello ad arco)", "leaf": "arch", "hinge": [980, 378], "ang": 0, "w": 80}, {"r": [865, 380, 945, 395], "hd": 215, "n": "Porta satinata ad arco soggiorno-andito", "leaf": "glass", "hinge": [867, 387], "ang": 270, "w": 78}, {"r": [180, 380, 262, 395], "hd": 210, "n": "Porta camera 1 (non rilevata)", "leaf": "none"}, {"r": [185, 665, 270, 675], "hd": 210, "n": "Porta sgombero (non rilevata)", "leaf": "none"}], "rooms": [{"n": "Camera matrimoniale", "pts": [[415.0, 0.0], [415.0, 80.0], [380.0, 80.0], [380.0, 360.0], [405.0, 360.0], [405.0, 380.0], [715.0, 380.0], [715.0, 318.0], [715.0, 230.0], [715.0, 0.0], [657.0, 0.0], [552.0, 0.0]], "fl": "cotto", "ok": true, "area": 12.4, "c": [548, 155]}, {"n": "Bagno", "pts": [[725.0, 0.0], [725.0, 215.0], [776.0, 215.0], [776.0, 225.0], [860.0, 225.0], [860.0, 214.0], [870.0, 214.0], [885.0, 214.0], [885.0, 225.0], [870.0, 225.0], [870.0, 255.0], [975.0, 255.0], [975.0, 0.0], [935.0, 0.0], [850.0, 0.0]], "fl": "bagno", "ok": true, "area": 5.86, "c": [850, 107]}, {"n": "Camera con divano", "pts": [[985.0, 0.0], [985.0, 290.0], [985.0, 380.0], [990.0, 380.0], [1255.0, 380.0], [1255.0, 325.0], [1255.0, 200.0], [1255.0, 0.0]], "fl": "cotto", "ok": true, "area": 10.26, "c": [1120, 100]}, {"n": "Andito", "pts": [[725.0, 225.0], [725.0, 230.0], [725.0, 318.0], [725.0, 380.0], [787.0, 380.0], [787.0, 363.0], [817.0, 363.0], [817.0, 380.0], [827.0, 380.0], [865.0, 380.0], [945.0, 380.0], [975.0, 380.0], [975.0, 290.0], [975.0, 265.0], [870.0, 265.0], [860.0, 265.0], [860.0, 225.0], [776.0, 225.0]], "fl": "cotto", "ok": true, "area": 3.36, "c": [850, 304]}, {"n": "Soggiorno", "pts": [[460.0, 395.0], [460.0, 550.0], [460.0, 560.0], [460.0, 645.0], [425.0, 645.0], [425.0, 770.0], [555.0, 770.0], [655.0, 770.0], [920.0, 770.0], [920.0, 560.0], [920.0, 550.0], [975.0, 550.0], [975.0, 395.0], [945.0, 395.0], [865.0, 395.0], [827.0, 395.0], [827.0, 410.0], [817.0, 410.0], [817.0, 395.0]], "fl": "cotto", "ok": true, "area": 18.52, "c": [690, 602]}, {"n": "Cucina", "pts": [[990.0, 395.0], [990.0, 560.0], [975.0, 560.0], [920.0, 560.0], [920.0, 770.0], [925.0, 770.0], [1025.0, 770.0], [1255.0, 770.0], [1255.0, 395.0]], "fl": "cotto", "ok": true, "area": 11.41, "c": [1088, 665]}, {"n": "Camera 1", "pts": [[0.0, 0.0], [0.0, 380.0], [180.0, 380.0], [360.0, 380.0], [370.0, 380.0], [370.0, 0.0], [210.0, 0.0], [105.0, 0.0]], "fl": "nd", "ok": false, "area": 14.06, "c": [185, 190]}, {"n": "Sgombero", "pts": [[0.0, 395.0], [0.0, 770.0], [60.0, 770.0], [130.0, 770.0], [150.0, 770.0], [150.0, 675.0], [150.0, 670.0], [150.0, 665.0], [160.0, 665.0], [185.0, 665.0], [185.0, 670.0], [270.0, 670.0], [270.0, 395.0], [262.0, 395.0], [180.0, 395.0]], "fl": "nd", "ok": false, "area": 8.91, "c": [135, 530]}, {"n": "Rip.", "pts": [[280.0, 395.0], [280.0, 550.0], [450.0, 550.0], [450.0, 395.0], [360.0, 395.0], [285.0, 395.0]], "fl": "nd", "ok": false, "area": 2.63, "c": [365, 472]}, {"n": "Ingresso", "pts": [[185.0, 670.0], [185.0, 675.0], [160.0, 675.0], [160.0, 770.0], [200.0, 770.0], [300.0, 770.0], [410.0, 770.0], [410.0, 645.0], [425.0, 645.0], [460.0, 645.0], [460.0, 560.0], [450.0, 560.0], [420.0, 560.0], [420.0, 575.0], [410.0, 575.0], [410.0, 560.0], [280.0, 560.0], [280.0, 670.0], [270.0, 670.0]], "fl": "nd", "ok": false, "area": 4.33, "c": [345, 658]}], "furn": [{"n": "Testiera imbottita", "rm": "Camera matrimoniale", "b": [380, 135, 388, 305, 0, 112], "c": "#d6a58a", "s": "box", "o": 1.0}, {"n": "Letto matrimoniale 160x200", "rm": "Camera matrimoniale", "b": [388, 140, 588, 300, 0, 52], "c": "#a8323a", "s": "box", "o": 1.0}, {"n": "Cuscini", "rm": "Camera matrimoniale", "b": [392, 148, 430, 292, 52, 64], "c": "#7fa38c", "s": "box", "o": 1.0}, {"n": "Comodino", "rm": "Camera matrimoniale", "b": [388, 92, 428, 136, 0, 62], "c": "#8a5a33", "s": "box", "o": 1.0}, {"n": "Comodino", "rm": "Camera matrimoniale", "b": [388, 304, 428, 348, 0, 62], "c": "#8a5a33", "s": "box", "o": 1.0}, {"n": "Termosifone", "rm": "Camera matrimoniale", "b": [383, 80, 413, 87, 12, 78], "c": "#f4f4f2", "s": "box", "o": 1.0}, {"n": "Cassettone", "rm": "Camera matrimoniale", "b": [425, 1, 545, 52, 0, 96], "c": "#6b4226", "s": "box", "o": 1.0}, {"n": "Alzata con specchio", "rm": "Camera matrimoniale", "b": [437, 2, 533, 8, 96, 172], "c": "#5c381f", "s": "box", "o": 1.0}, {"n": "Armadio 2 ante chiaro", "rm": "Camera matrimoniale", "b": [660, 5, 714, 100, 0, 182], "c": "#c9843f", "s": "box", "o": 1.0}, {"n": "Scrittoio", "rm": "Camera matrimoniale", "b": [672, 112, 714, 212, 0, 76], "c": "#3b2a20", "s": "box", "o": 1.0}, {"n": "TV", "rm": "Camera matrimoniale", "b": [684, 125, 690, 200, 78, 132], "c": "#15171a", "s": "box", "o": 1.0}, {"n": "Ventilatore a piantana", "rm": "Camera matrimoniale", "b": [608, 62, 616, 70, 0, 100], "c": "#2a2c30", "s": "cyl", "o": 1.0}, {"n": "Ventilatore (testa)", "rm": "Camera matrimoniale", "b": [596, 58, 628, 70, 100, 132], "c": "#2a2c30", "s": "box", "o": 1.0}, {"n": "Sedia", "rm": "Camera matrimoniale", "b": [672, 330, 712, 370, 0, 86], "c": "#5a3b22", "s": "box", "o": 1.0}, {"n": "Trave di colmo (cartella)", "rm": "Camera matrimoniale", "b": [380, 357, 715, 380, 222, 999], "c": "#ece8e2", "s": "box", "o": 1.0}, {"n": "Stampa cavalli", "rm": "Camera matrimoniale", "b": [380, 168, 382, 192, 150, 182], "c": "#c9a36a", "s": "box", "o": 1.0}, {"n": "Stampa cavalli", "rm": "Camera matrimoniale", "b": [380, 199, 382, 223, 150, 182], "c": "#c9a36a", "s": "box", "o": 1.0}, {"n": "Stampa cavalli", "rm": "Camera matrimoniale", "b": [380, 230, 382, 254, 150, 182], "c": "#c9a36a", "s": "box", "o": 1.0}, {"n": "Stampa cavalli", "rm": "Camera matrimoniale", "b": [380, 261, 382, 285, 150, 182], "c": "#c9a36a", "s": "box", "o": 1.0}, {"n": "Stampa paesaggio", "rm": "Camera matrimoniale", "b": [610, 378, 655, 380, 158, 192], "c": "#d9d0bc", "s": "box", "o": 1.0}, {"n": "Disegno Michelangelo", "rm": "Camera matrimoniale", "b": [662, 378, 688, 380, 150, 190], "c": "#c8b48f", "s": "box", "o": 1.0}, {"n": "Divano 2 posti", "rm": "Camera con divano", "b": [1168, 28, 1254, 192, 0, 82], "c": "#ece4d6", "s": "box", "o": 1.0}, {"n": "Plaid a fiori", "rm": "Camera con divano", "b": [1172, 40, 1250, 180, 82, 86], "c": "#c8553d", "s": "box", "o": 1.0}, {"n": "Toeletta (tavolino con balza)", "rm": "Camera con divano", "b": [1095, 1, 1165, 50, 0, 76], "c": "#f0cfd2", "s": "box", "o": 1.0}, {"n": "Specchiera toeletta", "rm": "Camera con divano", "b": [1112, 4, 1148, 12, 76, 142], "c": "#5a3b22", "s": "box", "o": 1.0}, {"n": "Stendino abiti", "rm": "Camera con divano", "b": [995, 18, 1095, 62, 0, 168], "c": "#8a8f96", "s": "box", "o": 0.55}, {"n": "Stendino abiti", "rm": "Camera con divano", "b": [1000, 75, 1042, 175, 0, 168], "c": "#8a8f96", "s": "box", "o": 0.55}, {"n": "Cassettiera plastica scarpe", "rm": "Camera con divano", "b": [988, 190, 1028, 282, 0, 122], "c": "#dfe7ec", "s": "box", "o": 0.8}, {"n": "Armadio antico con specchio", "rm": "Camera con divano", "b": [1075, 322, 1195, 379, 0, 205], "c": "#6b3f22", "s": "box", "o": 1.0}, {"n": "Asse da stiro", "rm": "Camera con divano", "b": [1200, 362, 1248, 372, 0, 140], "c": "#c9ccd0", "s": "box", "o": 1.0}, {"n": "Croce e quadretto", "rm": "Camera con divano", "b": [1252, 192, 1255, 214, 148, 188], "c": "#b88a4a", "s": "box", "o": 1.0}, {"n": "Specchio sagomato", "rm": "Andito", "b": [882, 265, 968, 268, 118, 172], "c": "#6e5126", "s": "box", "o": 1.0}, {"n": "Settimino", "rm": "Andito", "b": [730, 344, 770, 380, 0, 96], "c": "#4a3020", "s": "box", "o": 1.0}, {"n": "Lampade sul settimino", "rm": "Andito", "b": [738, 350, 762, 372, 96, 132], "c": "#efe9dc", "s": "box", "o": 1.0}, {"n": "Cesta in vimini", "rm": "Andito", "b": [777, 318, 820, 361, 0, 55], "c": "#c9a25f", "s": "cyl", "o": 1.0}, {"n": "Quadro elettrico", "rm": "Andito", "b": [735, 225, 762, 227, 182, 206], "c": "#ffffff", "s": "box", "o": 1.0}, {"n": "Pedana rialzata", "rm": "Bagno", "b": [725, 0, 905, 112, 0, 15], "c": "#e4e9e6", "s": "box", "o": 1.0}, {"n": "Vaso WC", "rm": "Bagno", "b": [797, 2, 835, 57, 15, 56], "c": "#fafafa", "s": "box", "o": 1.0}, {"n": "Cassetta alta", "rm": "Bagno", "b": [795, 0, 840, 19, 150, 180], "c": "#fafafa", "s": "box", "o": 1.0}, {"n": "Bidet", "rm": "Bagno", "b": [857, 2, 893, 54, 15, 56], "c": "#fafafa", "s": "box", "o": 1.0}, {"n": "Lavatrice carica dall'alto", "rm": "Bagno", "b": [918, 6, 974, 66, 0, 86], "c": "#f5f5f3", "s": "box", "o": 1.0}, {"n": "Vasca", "rm": "Bagno", "b": [890, 100, 955, 254, 0, 55], "c": "#f7f8f8", "s": "box", "o": 1.0}, {"n": "Mensola muretto vasca", "rm": "Bagno", "b": [955, 100, 975, 254, 0, 72], "c": "#9fb6ad", "s": "box", "o": 1.0}, {"n": "Mobile lavabo", "rm": "Bagno", "b": [725, 150, 770, 212, 0, 82], "c": "#5a3220", "s": "box", "o": 1.0}, {"n": "Lavabo", "rm": "Bagno", "b": [725, 148, 774, 214, 82, 88], "c": "#fbfbfb", "s": "box", "o": 1.0}, {"n": "Specchio lavabo", "rm": "Bagno", "b": [725, 156, 728, 206, 100, 166], "c": "#5a3220", "s": "box", "o": 1.0}, {"n": "Scaffaletto bamb\u00f9", "rm": "Bagno", "b": [755, 24, 790, 60, 15, 98], "c": "#a0703a", "s": "box", "o": 1.0}, {"n": "Mobile basso TV", "rm": "Soggiorno", "b": [700, 395, 857, 440, 0, 70], "c": "#3a2418", "s": "box", "o": 1.0}, {"n": "TV", "rm": "Soggiorno", "b": [718, 414, 818, 420, 70, 128], "c": "#15171a", "s": "box", "o": 1.0}, {"n": "Lampada da tavolo", "rm": "Soggiorno", "b": [834, 410, 848, 424, 70, 125], "c": "#d8b56b", "s": "cyl", "o": 1.0}, {"n": "Credenza con tende", "rm": "Soggiorno", "b": [930, 416, 975, 536, 0, 140], "c": "#5a3220", "s": "box", "o": 1.0}, {"n": "Borse appese", "rm": "Soggiorno", "b": [970, 400, 975, 456, 118, 168], "c": "#c79a4a", "s": "box", "o": 1.0}, {"n": "Tavolo con tovaglia", "rm": "Soggiorno", "b": [650, 575, 770, 655, 0, 76], "c": "#e6dcc4", "s": "box", "o": 1.0}, {"n": "Sedia impagliata", "rm": "Soggiorno", "b": [628, 595, 670, 637, 0, 92], "c": "#9a6a35", "s": "box", "o": 1.0}, {"n": "Sedia impagliata", "rm": "Soggiorno", "b": [772, 595, 814, 637, 0, 92], "c": "#9a6a35", "s": "box", "o": 1.0}, {"n": "Sedia impagliata", "rm": "Soggiorno", "b": [690, 535, 732, 577, 0, 92], "c": "#9a6a35", "s": "box", "o": 1.0}, {"n": "Sedia impagliata", "rm": "Soggiorno", "b": [690, 657, 732, 699, 0, 92], "c": "#9a6a35", "s": "box", "o": 1.0}, {"n": "Basi con lavello", "rm": "Cucina", "b": [1195, 560, 1255, 690, 0, 88], "c": "#f2f2f0", "s": "box", "o": 1.0}, {"n": "Scolapiatti a parete", "rm": "Cucina", "b": [1232, 565, 1255, 685, 150, 172], "c": "#c9cdd0", "s": "box", "o": 1.0}, {"n": "Colonna bianca (frigo/pilastro?)", "rm": "Cucina", "b": [1195, 695, 1255, 768, 0, 185], "c": "#f0efec", "s": "box", "o": 1.0}, {"n": "Termosifone", "rm": "Cucina", "b": [1080, 760, 1168, 768, 12, 70], "c": "#f4f4f2", "s": "box", "o": 1.0}, {"n": "Mensola dispensa", "rm": "Cucina", "b": [1040, 748, 1190, 770, 150, 154], "c": "#8c6239", "s": "box", "o": 1.0}, {"n": "Tavolino bianco", "rm": "Cucina", "b": [1005, 600, 1085, 668, 0, 76], "c": "#f6f6f4", "s": "box", "o": 1.0}, {"n": "Sedia", "rm": "Cucina", "b": [1040, 672, 1080, 712, 0, 88], "c": "#9a6a35", "s": "box", "o": 1.0}, {"n": "Pattumiera", "rm": "Cucina", "b": [1150, 735, 1180, 765, 0, 48], "c": "#ececec", "s": "box", "o": 1.0}]};
+MI.he=180; MI.hr=247;   // altezze interne misurate: imposta 1,80, colmo 2,47
+// serramenti misurati (telai) riportati nei vani della pianta
+const MI_OPEN={ 'N105':[5,179], 'N552':[20,179], 'N850':[73,179], 'E200':[20,180], 'S60':[90,174], 'S200':[0,180], 'S555':[45,175], 'S925':[45,175] };
+MI.open.forEach(o=>{const k=o.s+o.a;if(MI_OPEN[k]){o.sill=MI_OPEN[k][0];o.head=MI_OPEN[k][1];}});
+const IN={g:null,walls:[],furn:null,ceil:null,labels:[]};
+function buildInterior(parent){
+  const W=MI.W,H=MI.H,T=MI.T,cmv=v=>v/100;
+  const hY=y=>(MI.he+(MI.hr-MI.he)*(1-Math.abs(y-MI.ridge)/MI.ridge))/100;
+  const g=new THREE.Group();g.position.set(.25,P.Hm,.25);parent.add(g);IN.g=g;IN.walls=[];IN.labels=[];
+  const lam=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c,side:THREE.DoubleSide},o||{}));
+  function prismI(ring,holes,zb,zt,material){
+    const sh=new THREE.Shape(ring.map(([x,y])=>new THREE.Vector2(x,y)));
+    (holes||[]).forEach(h=>sh.holes.push(new THREE.Path(h.map(([x,y])=>new THREE.Vector2(x,y)))));
+    const gg=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});const p=gg.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setXYZ(i,cmv(x),z>.5?zt(y):zb(y),cmv(y));}
+    gg.computeVertexNormals();const m=new THREE.Mesh(gg,material);m.castShadow=false;m.receiveShadow=true;return m;}
+  const rect=([x0,y0,x1,y1])=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+  // solaio sotto la mansarda
+  const sl=new THREE.Mesh(new THREE.BoxGeometry(cmv(W+2*T),.22,cmv(H+2*T)),lam(0xb9b6ae));sl.position.set(cmv(W/2),-.115,cmv(H/2));g.add(sl);
+  // muri
+  const wallMat=lam(0xf3f1ec,{emissive:0x262523});
+  const addW=m=>{m.userData.wall=true;g.add(m);IN.walls.push(m);};
+  MI.walls.forEach(w=>addW(prismI(w.ext,w.holes,()=>0,hY,wallMat)));
+  MI.fill.filter(f=>f.r[0]>=0&&f.r[1]>=0&&f.r[2]<=W&&f.r[3]<=H).forEach(f=>addW(prismI(rect(f.r),[],()=>cmv(f.z0),f.z1==null?hY:()=>cmv(f.z1),wallMat)));
+  MI.open.forEach(o=>{const r=o.s==='N'?[o.a,-T,o.b,0]:o.s==='S'?[o.a,H,o.b,H+T]:[W,o.a,W+T,o.b];
+    if(o.sill>0)addW(prismI(rect(r),[],()=>0,()=>cmv(o.sill),wallMat));addW(prismI(rect(r),[],()=>cmv(o.head),hY,wallMat));
+    const inner=o.s==='N'?[r[0],-3,r[2],0]:o.s==='S'?[r[0],H,r[2],H+3]:[W,r[1],W+3,r[3]];
+    const pane=o.t==='F'?lam(0x9cc3d8,{transparent:true,opacity:.4,depthWrite:false}):o.t==='S'?lam(0x3d2416):lam(0x4a2e1c);
+    g.add(prismI(rect(inner),[],()=>cmv(o.sill),()=>cmv(o.head),pane));});
+  // pavimenti
+  function tileTex(kind){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+    if(kind==='cotto'){x.fillStyle='#b65f3e';x.fillRect(0,0,256,256);x.strokeStyle='#8f8a7e';x.lineWidth=3;for(let k=-256;k<=512;k+=128){x.beginPath();x.moveTo(k,0);x.lineTo(k+256,256);x.stroke();x.beginPath();x.moveTo(k,256);x.lineTo(k+256,0);x.stroke();}}
+    else if(kind==='bagno'){x.fillStyle='#a7bcb4';x.fillRect(0,0,256,256);x.strokeStyle='#d8dfdc';x.lineWidth=3;for(let k=0;k<=256;k+=128){x.beginPath();x.moveTo(k,0);x.lineTo(k,256);x.stroke();x.beginPath();x.moveTo(0,k);x.lineTo(256,k);x.stroke();}}
+    else{x.fillStyle='#c4c6c3';x.fillRect(0,0,256,256);x.strokeStyle='#b1b4b0';x.lineWidth=2;for(let k=-256;k<512;k+=32){x.beginPath();x.moveTo(k,256);x.lineTo(k+256,0);x.stroke();}}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+    const s=kind==='cotto'?.933:kind==='bagno'?.40:1.2;t.repeat.set(1/s,1/s);return t;}
+  const fm2={cotto:lam(0xffffff,{map:tileTex('cotto')}),bagno:lam(0xffffff,{map:tileTex('bagno')}),nd:lam(0xffffff,{map:tileTex('nd')})};
+  MI.rooms.forEach(r=>{const sh=new THREE.Shape(r.pts.map(([x,y])=>new THREE.Vector2(cmv(x),cmv(y))));const gg=new THREE.ShapeGeometry(sh);gg.rotateX(Math.PI/2);
+    const m=new THREE.Mesh(gg,fm2[r.fl]);m.position.y=.003;m.receiveShadow=true;g.add(m);
+    if(!r.ok)g.add(prismI(r.pts,[],()=>.01,y=>hY(y)-.02,lam(0x9aa0a0,{transparent:true,opacity:.16,depthWrite:false})));
+    IN.labels.push({n:r.n,a:r.area,ok:r.ok,p:new THREE.Vector3(cmv(r.c[0])+.25,P.Hm+.3,cmv(r.c[1])+.25)});});
+  // soffitto (intradosso delle falde)
+  {const x0=cmv(-T),x1=cmv(W+T),rr=cmv(MI.ridge);const cg=new THREE.Group();
+   const seg=(ya,yb)=>{const gg=new THREE.BufferGeometry();const A=[x0,hY(ya*100),ya,x1,hY(ya*100),ya,x1,hY(yb*100),yb,x0,hY(yb*100),yb];
+     gg.setAttribute('position',new THREE.Float32BufferAttribute(A,3));gg.setIndex([0,1,2,0,2,3]);gg.computeVertexNormals();return gg;};
+   const cm2=lam(0xf7f5f1,{emissive:0x6f6d69});cg.add(new THREE.Mesh(seg(cmv(-T),rr),cm2),new THREE.Mesh(seg(rr,cmv(H+T)),cm2));g.add(cg);IN.ceil=cg;cg.visible=INS.ceil;}
+  // porte interne
+  const leafCol={wood2:0xb8763f,dark2:0x5a3220,arch:0xa8622f,glass:0xe3ecef};
+  MI.doors.forEach(d=>{const [x0,y0,x1,y1]=d.r,alongX=(x1-x0)>(y1-y0),frame=lam(0x6e3f22);
+    const jambs=alongX?[[x0-6,y0-1,x0,y1+1],[x1,y0-1,x1+6,y1+1]]:[[x0-1,y0-6,x1+1,y0],[x0-1,y1,x1+1,y1+6]];
+    jambs.forEach(j=>g.add(prismI(rect(j),[],()=>0,()=>cmv(d.hd+6),frame)));
+    g.add(prismI(rect(alongX?[x0,y0-1,x1,y1+1]:[x0-1,y0,x1+1,y1]),[],()=>cmv(d.hd),()=>cmv(d.hd+6),frame));
+    if(d.leaf==='none')return;const a=d.ang*Math.PI/180,[hx,hy]=d.hinge;const ex=hx+Math.cos(a)*d.w,ey=hy+Math.sin(a)*d.w,nx=-Math.sin(a)*2,ny=Math.cos(a)*2;
+    const ring=[[hx-nx,hy-ny],[ex-nx,ey-ny],[ex+nx,ey+ny],[hx+nx,hy+ny]];
+    g.add(prismI(ring,[],()=>.01,()=>cmv(d.hd-2),d.leaf==='glass'?lam(leafCol.glass,{transparent:true,opacity:.75}):lam(leafCol[d.leaf])));});
+  // rivestimento bagno
+  {const tile=lam(0xa9bfb7),band=lam(0xe2e6e1);
+   [[725,0,726,215],[725,0,850,1],[935,0,975,1],[974,0,975,255],[725,214,776,215],[870,254,975,255],[869,225,870,255]].forEach(f=>{g.add(prismI(rect(f),[],()=>0,()=>1.40,tile));g.add(prismI(rect(f),[],()=>1.40,()=>1.65,band));});}
+  // arredi (ingombri)
+  const fg=new THREE.Group();g.add(fg);IN.furn=fg;fg.visible=INS.furn;
+  MI.furn.forEach(f=>{const [x0,y0,x1,y1,z0,z1]=f.b,top=z1>=999?hY:()=>cmv(z1),o={transparent:f.o<1,opacity:f.o};let m;
+    if(f.s==='cyl'){const r=cmv(Math.min(x1-x0,y1-y0)/2),h=cmv(z1-z0);m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),lam(f.c,o));m.position.set(cmv((x0+x1)/2),cmv(z0)+h/2,cmv((y0+y1)/2));}
+    else m=prismI(rect([x0,y0,x1,y1]),[],()=>cmv(z0),top,lam(f.c,o));
+    m.userData.furn=f.n;fg.add(m);});
+  [[886,268,964,269,124,166],[727,160,729,202,104,162],[441,8,529,9,102,166]].forEach(b=>fg.add(prismI(rect(b.slice(0,4)),[],()=>cmv(b[4]),()=>cmv(b[5]),lam(0xcfdade,{emissive:0x30393c}))));
+}
 
 /* ================= COSTRUZIONE ================= */
 function build(){
@@ -610,7 +712,7 @@ function build(){
     const c=box(len+.1,.12,th+.12,M.capRed,(x0+x1)/2,h+.06,(z0+z1)/2);c.rotation.y=-a;};
   const rm=M.rustic.clone();rm.map=rep(TX.rustic,1,1);
   { // fabbricato vicino in aderenza: parete alta (oltre il colmo di Vani) lungo la casa e il patio
-    const HV=10.8,vz0=-cortN,vz1=D;const vw=box(.3,HV+dTer,vz1-vz0,rm,-.17,(HV-dTer)/2,(vz0+vz1)/2);uvBox(vw,2.5,2.5);
+    const HV=10.8,vz0=-cortN,vz1=D;const vw=box(.3,HV+dTer,vz1-vz0,rm,-.17,(HV-dTer)/2,(vz0+vz1)/2);uvBox(vw,2.5,2.5);vw.userData.xrayT=true;
     box(.4,.12,vz1-vz0+.1,M.sill,-.17,HV+.06,(vz0+vz1)/2);}
   wallC(-.15,-cortN,-.15,-cortN-giard,4.6,rm);
   wallC(-.15,-cortN-giard,L+.15,-cortN-giard,2.2,wm);
@@ -674,6 +776,8 @@ function build(){
   for(let k=0;k<5;k++){const z=D-1.0-k*1.9;const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.0,1),M.leaf);c.position.set(xE-.8,-dTer+.9,z);c.scale.set(.9,1.1,1.1);c.castShadow=true;cur.add(c);} // siepe sul confine
   for(let k=0;k<5;k++){const x=5.2+k*1.1;const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),k%2?M.leaf:M.leaf2);c.position.set(x,.35,zS(x)-.55);c.castShadow=true;cur.add(c);} // aiuola lungo il muro di strada
 
+  /* --- interni della mansarda --- */
+  grp('interni');buildInterior(cur);
   // tecnico/visibilità correnti
   for(const k in groups){const veg=k==='verde';groups[k].traverse(o=>{if(o.isMesh){o.userData.mat=o.material;const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,25),EDGE);e.visible=false;e.userData.edge=true;e.userData.veg=veg;o.add(e);}});}
   applyMode();applyLayers();buildLevels();
@@ -733,8 +837,17 @@ function applyMode(){
   root.traverse(o=>{if(o.isMesh){o.material=mode==='tech'?TECH:o.userData.mat;o.castShadow=mode!=='tech';}if(o.userData.edge){o.material=mode==='tech'?EDGE:EDGE_SOFT;o.visible=mode==='tech'||!o.userData.veg;}});
   ground.visible=mode==='render';
   sceneBg();
+  applyXray();
 }
-const layerOn={casa:true,annesso:true,scala:true,cortili:true,verde:true};
+const XR_GROUPS=['casa','annesso','scala'],xrCache=new Map();
+function xrMat(m,f){if(!m)return m;f=f||1;const k=m.uuid+'|'+f;let c=xrCache.get(k);if(!c){c=m.clone();c.transparent=true;c.depthWrite=false;c.userData={xr:true};xrCache.set(k,c);}c.opacity=INS.op*f;return c;}
+function applyXray(){
+  const on=INS.on&&INS.op<.995;
+  const fix=o=>{if(!o.isMesh)return;const base=mode==='tech'?TECH:o.userData.mat;const f=o.userData.roof?.35:1;o.material=on?(Array.isArray(base)?base.map(m=>xrMat(m,f)):xrMat(base,f)):base;};
+  XR_GROUPS.forEach(k=>groups[k]&&groups[k].traverse(fix));
+  root.traverse(o=>{if(o.userData.xrayT)fix(o);});
+}
+const layerOn={casa:true,annesso:true,scala:true,cortili:true,verde:true,interni:false};
 function applyLayers(){for(const k in groups)if(groups[k].parent===root)groups[k].visible=layerOn[k];}
 
 /* ---------- tema ---------- */
@@ -766,6 +879,7 @@ function pick(cx,cy){
   const hits=ray.intersectObjects([root,ground],true);
   for(const h of hits){
     if(!h.object.isMesh||!h.face||!shown(h.object))continue;
+    {const mm=Array.isArray(h.object.material)?h.object.material[0]:h.object.material;if(mm&&mm.userData&&mm.userData.xr)continue;}
     const pos=h.object.geometry.attributes.position,mw=h.object.matrixWorld;
     const V=[h.face.a,h.face.b,h.face.c].map(i=>new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(mw));
     let best=null,bd=14;
@@ -796,8 +910,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&MS.on){if(MS.pend)MS.pend=nu
 let pdn=null,hoverReq=null;
 renderer.domElement.addEventListener('pointerdown',e=>{pdn={x:e.clientX,y:e.clientY,b:e.button};});
 renderer.domElement.addEventListener('pointerup',e=>{
-  if(!MS.on||!pdn||pdn.b!==0)return;if(Math.hypot(e.clientX-pdn.x,e.clientY-pdn.y)>6)return;
-  const h=pick(e.clientX,e.clientY);if(!h)return;
+  if(!MS.on||!pdn||pdn.b!==0)return;
+  let cx=e.clientX,cy=e.clientY;
+  if(INS.walk){if(!walkCtl.isLocked)return;const r=renderer.domElement.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;}
+  else if(Math.hypot(e.clientX-pdn.x,e.clientY-pdn.y)>6)return;
+  const h=pick(cx,cy);if(!h)return;
   if(!MS.pend)MS.pend=h.p.clone();else{MS.list.push({a:MS.pend,b:h.p.clone()});MS.pend=null;}
   msUI();});
 renderer.domElement.addEventListener('pointermove',e=>{if(!MS.on||e.pointerType==='touch')return;const cx=e.clientX,cy=e.clientY;
@@ -822,22 +939,79 @@ function drawMeasures(){
 }
 msUI();
 
+/* ---------- interni: interfaccia, viste stanze, camminata ---------- */
+const inBtn=document.getElementById('in-on'),walkBtn=document.getElementById('in-walk'),roomSel=document.getElementById('in-room');
+const ROOMV=[['Pianta 3D dall\'alto',[630,1180,880],[630,0,400]],['Soggiorno → cucina',[610,160,690],[960,120,520]],['Soggiorno → andito',[660,155,720],[905,120,395]],
+ ['Andito → bagno',[915,155,410],[790,120,240]],['Camera da letto',[705,155,275],[390,110,220]],['Camera da letto → cassettone',[540,150,320],[560,110,10]],
+ ['Camera con divano (cabina)',[995,155,340],[1250,110,130]],['Bagno dalla porta',[818,155,240],[830,90,0]],['Bagno → vasca',[745,160,108],[955,60,150]],['Cucina',[930,155,690],[1255,110,640]]];
+ROOMV.forEach((v,i)=>roomSel.insertAdjacentHTML('beforeend',`<option value="${i}">${v[0]}</option>`));
+const toW=(c)=>new THREE.Vector3(c[0]/100+.25,P.Hm+c[1]/100,c[2]/100+.25);
+function inUI(){
+  inBtn.setAttribute('aria-pressed',INS.on);walkBtn.disabled=!INS.on;roomSel.disabled=!INS.on;walkBtn.setAttribute('aria-pressed',INS.walk);
+  ['furn','ceil','lbl'].forEach(k=>document.getElementById('in-'+k).setAttribute('aria-pressed',INS[k]));
+  document.getElementById('in-opv').textContent=Math.round((1-INS.op)*100)+'%';
+  layerOn.interni=INS.on;applyLayers();applyXray();
+  if(IN.furn)IN.furn.visible=INS.furn;if(IN.ceil)IN.ceil.visible=INS.ceil;
+}
+inBtn.addEventListener('click',()=>{INS.on=!INS.on;if(!INS.on&&INS.walk)stopWalk();inUI();
+  if(INS.on){setView('3d');persp.position.set(P.L/2+1,P.Hm+8.5,P.D+7.5);controls.target.set(P.L/2,P.Hm,P.D/2);controls.update();}});
+document.getElementById('in-op').addEventListener('input',e=>{INS.op=1-(+e.target.value)/100;inUI();});
+['furn','ceil','lbl'].forEach(k=>document.getElementById('in-'+k).addEventListener('click',()=>{INS[k]=!INS[k];inUI();}));
+roomSel.addEventListener('change',()=>{const v=ROOMV[+roomSel.value];if(!v)return;if(INS.walk)stopWalk();setView('3d');
+  const c=toW(v[1]),t=toW(v[2]);persp.position.copy(c);controls.target.copy(t);controls.update();
+  if(roomSel.value!=='0'&&!INS.ceil){INS.ceil=true;inUI();}if(roomSel.value==='0'&&INS.ceil){INS.ceil=false;inUI();}});
+const walkCtl=new THREE.PointerLockControls(persp,renderer.domElement);
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;});addEventListener('keyup',e=>{keys[e.code]=false;});
+const walkHint=document.getElementById('walkhint'),cross=document.getElementById('cross');
+function startWalk(){INS.walk=true;setView('3d');controls.enabled=false;
+  persp.position.set(6.35,P.Hm+1.55,7.15);persp.lookAt(9.9,P.Hm+1.3,5.45);if(!INS.ceil)INS.ceil=true;
+  walkHint.hidden=false;cross.hidden=false;document.getElementById('hud').innerHTML='Camminata in mansarda<small>WASD o frecce · mouse per guardare · Esc per uscire · con Misura attiva il clic misura dal mirino</small>';inUI();}
+function stopWalk(){INS.walk=false;if(walkCtl.isLocked)walkCtl.unlock();walkHint.hidden=true;cross.hidden=true;
+  setView('3d');const d=new THREE.Vector3();persp.getWorldDirection(d);controls.target.copy(persp.position).addScaledVector(d,1.5);controls.enabled=true;controls.update();inUI();}
+walkBtn.addEventListener('click',()=>{INS.walk?stopWalk():startWalk();});
+renderer.domElement.addEventListener('click',()=>{if(INS.walk&&!walkCtl.isLocked){try{walkCtl.lock();}catch(_){walkHint.innerHTML='Questo dispositivo non permette la camminata: usa "Vai a una stanza".';}}});
+walkCtl.addEventListener('lock',()=>{walkHint.hidden=true;});
+walkCtl.addEventListener('unlock',()=>{if(INS.walk)stopWalk();});
+const wray=new THREE.Raycaster();let lastT=performance.now(),hoverTick=0;
+function walkStep(){
+  const now=performance.now(),dt=Math.min((now-lastT)/1000,.1);lastT=now;
+  if(!INS.walk||!walkCtl.isLocked)return;
+  if(MS.on&&(++hoverTick%3===0)){const r=renderer.domElement.getBoundingClientRect();MS.hover=pick(r.left+r.width/2,r.top+r.height/2);}
+  const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+  if(!f&&!s)return;
+  const dir=new THREE.Vector3();persp.getWorldDirection(dir);dir.y=0;dir.normalize();
+  const right=new THREE.Vector3().crossVectors(dir,persp.up).normalize();
+  const mv=dir.multiplyScalar(f).add(right.multiplyScalar(s)).normalize(),dist=1.4*dt;
+  wray.set(new THREE.Vector3(persp.position.x,P.Hm+1.0,persp.position.z),mv);wray.far=dist+.25;
+  const hit=wray.intersectObjects(IN.walls.concat(IN.furn&&IN.furn.visible?IN.furn.children:[]),false);
+  if(!hit.length)persp.position.addScaledVector(mv,dist);
+}
+const rlab=document.getElementById('rlab');
+function drawRooms(){
+  const cp=persp.position,inside=cp.y>P.Hm&&cp.y<P.Hm+2.6&&cp.x>0&&cp.x<P.L&&cp.z>0&&cp.z<P.D;
+  if(!INS.on||!INS.lbl||INS.walk||view!=='3d'||inside){rlab.innerHTML='';return;}
+  rlab.innerHTML=IN.labels.map(l=>{const q=scr(l.p);if(!q.ok)return '';const d=persp.position.distanceTo(l.p);if(d<1.2)return '';
+    return `<div class="${l.ok?'':'nd'}" style="left:${q.x}px;top:${q.y}px">${l.n}<small>${fm(l.a)} m²${l.ok?'':' · non rilevata'}</small></div>`;}).join('');
+}
+inUI();
+
 /* ---------- loop ---------- */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);persp.aspect=w/h;persp.updateProjectionMatrix();if(view!=='3d')fitOrtho();}
 new ResizeObserver(resize).observe(stage);
 const sc=document.getElementById('scale-b'),sct=document.getElementById('scale-t');
 function tick(){
   requestAnimationFrame(tick);
-  if(view==='3d')controls.update();else if(orthoCtl)orthoCtl.update();
+  walkStep();
+  if(view==='3d'){if(!INS.walk)controls.update();}else if(orthoCtl)orthoCtl.update();
   renderer.render(scene,cam);
   if(view!=='3d'){const ppm=stage.clientHeight/((ortho.top-ortho.bottom)/ortho.zoom);sc.style.width=(5*ppm)+'px';sct.textContent='5 m';drawTags();}
   else tagsEl.innerHTML='';
-  drawMeasures();
+  drawMeasures();drawRooms();
 }
 build();
 persp.position.set(-4,11,P.D+21);controls.target.set(P.L/2-1,3,P.D+1);controls.update();
 resize();sceneBg();tick();
-window.__casa={MS,pick,msUI,setView,P,build,cam3d:(p,t)=>{persp.position.set(...p);controls.target.set(...t);controls.update();},setMode:(m)=>{mode=m;applyMode();setView(view);}};
+window.__casa={MS,INS,inUI,pick,msUI,setView,P,build,cam3d:(p,t)=>{persp.position.set(...p);controls.target.set(...t);controls.update();},setMode:(m)=>{mode=m;applyMode();setView(view);}};
 })();
 </script>
 
