@@ -578,7 +578,8 @@ function build(){
     box(.09,.6,.08,M.ac,.14,ny+.3,n0+.06);                                                   // risalita dagli attacchi
     box(.09,.08,Math.abs(n0)+.02,M.ac,.14,ny+.62,n0/2-.02);                                  // canaletta lungo il muro grigio fino allo spigolo
     const yL=5.72;                                                                           // quota bassa: sotto la finestra della camera 1, sopra le finestre del primo piano
-    box(.15,yL-(ny+.62),.1,M.ac,.15,(yL+ny+.62)/2,-.06);                                     // canaletta verticale sullo spigolo
+    box(.09,yL-(ny+.62),.08,M.ac,.14,(yL+ny+.62)/2,-.20);                                    // seconda canaletta verticale, affiancata all'esistente
+    box(.09,.09,.2,M.ac,.14,yL,-.1);
     box(xH-.14,.12,.09,M.ac,(xH+.14)/2,yL,-.05);                                             // canaletta orizzontale sotto le finestre della mansarda
     box(.12,cy1-yL,.09,M.ac,xH,(cy1+yL)/2,-.05);                                             // risalita fino al foro
     box(.14,.14,.12,M.ac,xH,cy1+.02,-.07);                                                   // foro Ø65 nel muro esterno, dietro la testata dello split
