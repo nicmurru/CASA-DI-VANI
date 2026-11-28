@@ -460,7 +460,8 @@ const MI_OPEN={ 'N105':[5,179], 'N552':[20,179], 'N850':[73,179], 'E200':[20,180
  set('Alzata con specchio',[453,2,545,8,100,176],'Camera matrimoniale');
  set('Termosifone',[415,2,425,78,12,82],'Camera matrimoniale');               // 76 cm, nel rientro accanto al letto
  { const f=F('Termosifone','Camera matrimoniale'); if(f) f.n='Termosifone 76 cm'; }
- MI.furn.push({n:'Spazio per nuovo split (max 73×70, sopra il termosifone)',rm:'Camera matrimoniale',b:[415,4,439,77,105,175],c:'#7fb6d9',s:'box',o:.35});
+ MI.furn.push({n:'Split Samsung AR09TXHQASIN 81,5×28×18 (2,6/2,9 kW)',rm:'Camera matrimoniale',b:[415,0.5,433,82,142,170],c:'#f7f7f5',s:'box',o:1});
+ MI.furn.push({n:'Bocchetta split',rm:'Camera matrimoniale',b:[432,4,434,78,144,149],c:'#3a3d42',s:'box',o:1});
  MI.furn.push({n:'Contenitore bianco sotto il tavolino TV',rm:'Camera matrimoniale',b:[676,125,712,190,0,42],c:'#f4f4f2',s:'box',o:1});
  MI.furn.push({n:'Etagère',rm:'Camera matrimoniale',b:[703,322,714,368,0,110],c:'#3b2a20',s:'box',o:1});}
 MI.open.forEach(o=>{const k=o.s+o.a;if(MI_OPEN[k]){o.sill=MI_OPEN[k][0];o.head=MI_OPEN[k][1];}});
