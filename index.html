@@ -569,6 +569,20 @@ function build(){
    box(xIn-.14,.11,.08,M.ac,(xIn+.14)/2,cy1,-.05);                                     // canaletta orizzontale verso la finestra
    box(.13,.13,.12,M.ac,xIn,cy1,-.07);                                                 // attraversamento del muro
    box(.9,.3,.22,M.ac,xIn-.25,cy1+.05,.36);                                            // split interno (camera 1, accanto alla finestra)
+   /* NUOVO monosplit camera da letto (progetto 28/11): motore AR09TXHQASIX affiancato all'esistente sul muro grigio,
+      linea in canaletta unica sullo spigolo (allargata) e poi orizzontale lungo la facciata fino al foro dietro lo split */
+   {const n0=-1.10,n1=n0-.72,ny=3.95,nh=.55,nd=.27,xH=4.49;
+    box(nd,nh,.72,M.ac,.02+nd/2,ny+nh/2,(n0+n1)/2);                                          // motore nuovo
+    const g2=new THREE.Mesh(new THREE.CircleGeometry(.19,24),M.gutter);g2.rotation.y=Math.PI/2;g2.position.set(.02+nd+.005,ny+nh/2,(n0+n1)/2-.1);cur.add(g2);
+    [n0-.1,n1+.1].forEach(z=>{box(.42,.04,.04,M.iron,.21,ny-.02,z);box(.04,.4,.04,M.iron,.02,ny-.2,z);});   // staffe
+    box(.09,.6,.08,M.ac,.14,ny+.3,n0+.06);                                                   // risalita dagli attacchi
+    box(.09,.08,Math.abs(n0)+.02,M.ac,.14,ny+.62,n0/2-.02);                                  // canaletta lungo il muro grigio fino allo spigolo
+    const yL=5.72;                                                                           // quota bassa: sotto la finestra della camera 1, sopra le finestre del primo piano
+    box(.15,yL-(ny+.62),.1,M.ac,.15,(yL+ny+.62)/2,-.06);                                     // canaletta verticale sullo spigolo
+    box(xH-.14,.12,.09,M.ac,(xH+.14)/2,yL,-.05);                                             // canaletta orizzontale sotto le finestre della mansarda
+    box(.12,cy1-yL,.09,M.ac,xH,(cy1+yL)/2,-.05);                                             // risalita fino al foro
+    box(.14,.14,.12,M.ac,xH,cy1+.02,-.07);                                                   // foro Ø65 nel muro esterno, dietro la testata dello split
+    box(.025,ny-.05,.025,M.ac,.05,(ny-.05)/2,n1+.15);}                                       // scarico condensa del motore nuovo a terra
    box(.025,y0,.025,M.ac,.05,y0/2,z1+.2);}                                             // scarico condensa
   /* ingresso principale: corpo sporgente con vano incassato, architrave in legno grezzo con lampada,
      porta-finestra in legno a quattro elementi con sopraluce ad arco ribassato; sopra, il balconcino del primo piano */
